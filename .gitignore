@@ -1,0 +1,29 @@
+# 本地知识库（含有 API 密钥文件，不上传）
+knowledge/
+
+# Node.js
+node_modules/
+dist/
+.pnpm-store/
+
+# Tauri build output
+src-tauri/target/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+backend-python/.venv/
+
+# 环境变量（含密钥，绝对不上传）
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/settings.json
+.idea/
