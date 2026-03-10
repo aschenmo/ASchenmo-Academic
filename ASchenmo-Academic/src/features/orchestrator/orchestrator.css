@@ -1,0 +1,620 @@
+/* ─── Orchestrator Styles ───────────────────────────────────── */
+
+.orchestrator-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--background-primary);
+}
+
+.orchestrator-header {
+  height: 56px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 20;
+  overflow: visible;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border-primary);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+}
+
+.orchestrator-body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ─── Tool Palette (Left Panel) ─────────────────────────────── */
+
+.tool-palette {
+  width: 240px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border-primary);
+  background: var(--background-secondary);
+  overflow-y: auto;
+}
+
+.tool-palette-header {
+  padding: 16px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+}
+
+.tool-category {
+  margin-bottom: 4px;
+}
+
+.tool-category-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.tool-category-header:hover {
+  color: var(--text-primary);
+}
+
+.tool-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 28px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: grab;
+  transition: all 0.15s;
+  border-radius: 8px;
+  margin: 0 8px;
+  user-select: none;
+}
+
+.tool-item:hover {
+  background: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+.tool-item:active {
+  cursor: grabbing;
+}
+
+.tool-item-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* ─── Canvas Area ────────────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  user-select: none;
+}
+
+.canvas-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--text-muted);
+  user-select: none;
+  pointer-events: none;
+}
+
+.canvas-empty i {
+  font-size: 48px;
+  opacity: 0.3;
+}
+
+/* ─── Custom React Flow Node ─────────────────────────────────── */
+
+.tool-node {
+  min-width: 180px;
+  border-radius: 12px;
+  background: var(--background-secondary);
+  border: 1.5px solid var(--border-primary);
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+  user-select: none;
+}
+
+.tool-node:hover {
+  border-color: var(--primary-400);
+}
+
+.tool-node.selected {
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+}
+
+.tool-node.status-running {
+  border-color: #3b82f6;
+  box-shadow: 0 0 16px rgba(59, 130, 246, 0.25);
+}
+
+.tool-node.status-success {
+  border-color: #10b981;
+}
+
+.tool-node.status-error {
+  border-color: #ef4444;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.2);
+}
+
+.tool-node-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+}
+
+.tool-node-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.tool-node-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tool-node-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tool-node-tool {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.tool-node-status {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.tool-node-footer {
+  padding: 6px 14px;
+  font-size: 10px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-primary);
+  background: var(--background-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─── Node Editor (Right Panel) ──────────────────────────────── */
+
+.node-editor {
+  width: 320px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border-primary);
+  background: var(--background-secondary);
+  overflow-y: auto;
+}
+
+.node-editor-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.node-editor-section {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.node-editor-section-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.node-editor-field {
+  margin-bottom: 12px;
+}
+
+.node-editor-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.node-editor-input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary);
+  background: var(--background-tertiary);
+  color: var(--text-primary);
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.node-editor-input:focus {
+  border-color: var(--primary-500);
+}
+
+.node-editor-input::placeholder {
+  color: var(--text-muted);
+}
+
+.node-editor-select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary);
+  background: var(--background-tertiary);
+  color: var(--text-primary);
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+/* ─── Execution Monitor (Bottom Panel) ───────────────────────── */
+
+.execution-monitor {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border-primary);
+  background: var(--background-secondary);
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.execution-monitor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  position: sticky;
+  top: 0;
+  background: var(--background-secondary);
+  z-index: 5;
+}
+
+.execution-log-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 20px;
+  font-size: 12px;
+}
+
+.execution-log-icon {
+  flex-shrink: 0;
+  font-size: 14px;
+  margin-top: 1px;
+}
+
+.execution-log-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.execution-log-title {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.execution-log-detail {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.execution-log-time {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-family: monospace;
+  color: var(--text-muted);
+}
+
+.execution-log-group {
+  border-bottom: 1px solid var(--border-secondary);
+}
+
+.execution-log-group.active {
+  background: var(--background-secondary);
+}
+
+.execution-log-item.clickable {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.execution-log-item.clickable:hover {
+  background: var(--glass-bg-secondary);
+}
+
+.execution-log-expanded {
+  padding: 0 20px 16px 44px;
+  background: var(--background-secondary);
+}
+
+.execution-detail-section {
+  margin-top: 10px;
+}
+
+.execution-detail-label {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  margin-bottom: 4px;
+  letter-spacing: 0.5px;
+}
+
+.execution-detail-pre {
+  margin: 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--background-tertiary);
+  border: 1px solid var(--border-primary);
+  color: var(--text-secondary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-x: auto;
+  max-height: 300px;
+}
+
+.execution-header-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: all 0.15s;
+}
+
+.execution-header-btn:hover {
+  background: var(--glass-bg-secondary);
+  color: var(--text-primary);
+}
+
+.execution-log-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.execution-empty-state {
+  padding: 30px 20px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ─── Execution Progress Bar ─────────────────────────────────── */
+
+.execution-progress {
+  height: 3px;
+  background: var(--border-primary);
+  overflow: hidden;
+}
+
+.execution-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #6366f1, #a855f7);
+  transition: width 0.3s ease;
+}
+
+/* ─── React Flow Overrides ───────────────────────────────────── */
+
+.react-flow__background {
+  background: var(--background-primary) !important;
+}
+
+.react-flow__edge-path {
+  stroke: var(--border-primary) !important;
+  stroke-width: 2 !important;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--primary-500) !important;
+}
+
+.react-flow__handle {
+  width: 8px !important;
+  height: 8px !important;
+  background: var(--primary-500) !important;
+  border: 2px solid var(--background-secondary) !important;
+}
+
+.react-flow__minimap {
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+
+/* ─── HITL Approval UI ────────────────────────────────────────── */
+
+.execution-approval-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.execution-approval-panel {
+  background: var(--background-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+  width: 90%;
+  max-width: 400px;
+  padding: 20px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.approval-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #7c3aed;
+}
+
+.approval-prompt {
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+.approval-input-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.approval-input-section label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.approval-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--background-secondary);
+  border: 1px solid var(--border-primary);
+  color: var(--text-primary);
+  font-size: 13px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.approval-textarea:focus {
+  border-color: #7c3aed;
+}
+
+.approval-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.approval-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.approval-btn.approve {
+  background: #7c3aed;
+  color: white;
+}
+
+.approval-btn.approve:hover {
+  background: #6d28d9;
+  transform: translateY(-1px);
+}
+
+.approval-btn.reject {
+  background: var(--background-secondary);
+  color: #ef4444;
+  border: 1px solid #ef444430;
+}
+
+.approval-btn.reject:hover {
+  background: #ef444410;
+  border-color: #ef4444;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

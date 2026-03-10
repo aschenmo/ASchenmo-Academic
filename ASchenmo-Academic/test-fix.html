@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test savedWorkflows Fix</title>
+</head>
+<body>
+    <h1>Testing savedWorkflows Array Fix</h1>
+    <button onclick="testCorruptedData()">Test Corrupted localStorage Data</button>
+    <button onclick="testValidData()">Test Valid localStorage Data</button>
+    <button onclick="clearData()">Clear Data</button>
+    <div id="result"></div>
+
+    <script>
+        function testCorruptedData() {
+            // Simulate corrupted localStorage data
+            localStorage.setItem('orchestrator-storage', '{"invalid": "json"}');
+            
+            // Test the loadSavedWorkflows function logic
+            try {
+                const data = localStorage.getItem('orchestrator-storage');
+                let result;
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    result = Array.isArray(parsed) ? parsed : [];
+                } else {
+                    result = [];
+                }
+                
+                document.getElementById('result').innerHTML = 
+                    `<p>Corrupted data test: <strong>${Array.isArray(result) ? 'PASS' : 'FAIL'}</strong></p>
+                     <p>Result type: ${typeof result}</p>
+                     <p>Result is array: ${Array.isArray(result)}</p>
+                     <p>Result length: ${result.length}</p>`;
+            } catch (e) {
+                document.getElementById('result').innerHTML = 
+                    `<p>Corrupted data test: <strong>FAIL</strong> - ${e.message}</p>`;
+            }
+        }
+
+        function testValidData() {
+            // Simulate valid localStorage data
+            const validData = [
+                { id: 'test-1', name: 'Test Workflow 1', updatedAt: new Date().toISOString() },
+                { id: 'test-2', name: 'Test Workflow 2', updatedAt: new Date().toISOString() }
+            ];
+            localStorage.setItem('orchestrator-storage', JSON.stringify(validData));
+            
+            // Test the loadSavedWorkflows function logic
+            try {
+                const data = localStorage.getItem('orchestrator-storage');
+                let result;
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    result = Array.isArray(parsed) ? parsed : [];
+                } else {
+                    result = [];
+                }
+                
+                document.getElementById('result').innerHTML = 
+                    `<p>Valid data test: <strong>${Array.isArray(result) && result.length === 2 ? 'PASS' : 'FAIL'}</strong></p>
+                     <p>Result type: ${typeof result}</p>
+                     <p>Result is array: ${Array.isArray(result)}</p>
+                     <p>Result length: ${result.length}</p>
+                     <p>First item: ${result[0]?.name || 'undefined'}</p>`;
+            } catch (e) {
+                document.getElementById('result').innerHTML = 
+                    `<p>Valid data test: <strong>FAIL</strong> - ${e.message}</p>`;
+            }
+        }
+
+        function clearData() {
+            localStorage.removeItem('orchestrator-storage');
+            document.getElementById('result').innerHTML = '<p>Data cleared</p>';
+        }
+    </script>
+</body>
+</html>

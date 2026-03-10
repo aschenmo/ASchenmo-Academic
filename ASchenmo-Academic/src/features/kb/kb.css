@@ -1,0 +1,1048 @@
+/* ======================================================
+   KB Module — Zotero-style Knowledge Base Styles
+   ====================================================== */
+
+/* ── Root 3-column Layout ── */
+.kb-root {
+    display: flex;
+    height: 100%;
+    background: var(--background-primary);
+    overflow: hidden;
+}
+
+/* ═══════ Column 1: Folder Tree ═══════ */
+.kb-folder-tree {
+    width: 180px;
+    min-width: 180px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border-primary);
+    background: var(--background-secondary);
+    overflow: hidden;
+}
+
+.kb-folder-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 12px 8px;
+}
+
+.kb-folder-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.kb-folder-add-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-primary);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.15s;
+}
+
+.kb-folder-add-btn:hover {
+    background: var(--accent-primary);
+    color: #fff;
+    border-color: var(--accent-primary);
+}
+
+.kb-folder-create {
+    padding: 4px 10px 8px;
+    display: flex;
+    gap: 4px;
+    overflow: hidden;
+}
+
+.kb-folder-input {
+    flex: 1;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-primary);
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    font-size: 11px;
+    outline: none;
+}
+
+.kb-folder-input:focus {
+    border-color: var(--accent-primary);
+}
+
+.kb-folder-confirm-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-primary);
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.kb-folder-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 6px;
+}
+
+.kb-folder-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    margin-bottom: 2px;
+}
+
+.kb-folder-item:hover {
+    background: var(--glass-bg);
+    color: var(--text-primary);
+}
+
+.kb-folder-item.active {
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+    font-weight: 600;
+}
+
+.kb-folder-item i {
+    font-size: 14px;
+    width: 18px;
+    text-align: center;
+}
+
+.kb-folder-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kb-folder-count {
+    font-size: 10px;
+    opacity: 0.5;
+    min-width: 16px;
+    text-align: right;
+}
+
+/* ═══════ Column 2: Document List ═══════ */
+.kb-doclist-col {
+    width: 340px;
+    min-width: 280px;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border-primary);
+    background: var(--background-primary);
+    overflow: hidden;
+}
+
+.kb-doclist-header {
+    padding: 12px 12px 0;
+    border-bottom: 1px solid var(--border-primary);
+}
+
+.kb-doclist-search-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.kb-search-box {
+    flex: 1;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.kb-search-box i {
+    position: absolute;
+    left: 10px;
+    font-size: 12px;
+    color: var(--text-tertiary);
+    pointer-events: none;
+}
+
+.kb-search-box input {
+    width: 100%;
+    padding: 7px 10px 7px 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border-primary);
+    background: var(--glass-bg);
+    color: var(--text-primary);
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+}
+
+.kb-search-box input:focus {
+    border-color: var(--accent-primary);
+}
+
+.kb-upload-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: none;
+    background: #10b981;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+}
+
+.kb-upload-btn:hover {
+    background: #059669;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.kb-doclist-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.kb-sort-group {
+    display: flex;
+    gap: 2px;
+}
+
+.kb-sort-btn {
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-tertiary);
+    font-size: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.1s;
+}
+
+.kb-sort-btn:hover {
+    color: var(--text-secondary);
+}
+
+.kb-sort-btn.active {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    font-weight: 600;
+}
+
+.kb-batch-delete {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    border: none;
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.kb-batch-delete:hover {
+    background: rgba(239, 68, 68, 0.2);
+}
+
+.kb-doclist-count {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--text-tertiary);
+    padding-bottom: 8px;
+}
+
+/* ── Document list items ── */
+.kb-doclist-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px 8px;
+}
+
+.kb-doc-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.12s;
+    margin-bottom: 3px;
+    border: 1px solid transparent;
+}
+
+.kb-doc-item:hover {
+    background: var(--glass-bg);
+}
+
+.kb-doc-item.selected {
+    background: rgba(59, 130, 246, 0.08);
+    border-color: rgba(59, 130, 246, 0.15);
+}
+
+.kb-doc-item.active {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.25);
+}
+
+.kb-doc-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(16, 185, 129, 0.08);
+    color: #10b981;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+.kb-doc-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.kb-doc-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kb-doc-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: var(--text-tertiary);
+    margin-top: 2px;
+}
+
+.kb-doc-tags-inline {
+    max-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-secondary);
+}
+
+.kb-doc-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.kb-doc-delete-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    font-size: 12px;
+    opacity: 0;
+    transition: all 0.15s;
+}
+
+.kb-doc-item:hover .kb-doc-delete-btn {
+    opacity: 1;
+}
+
+.kb-doc-delete-btn:hover {
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+}
+
+/* ── Status badge ── */
+.kb-status-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+.kb-status-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+}
+
+.kb-status-dot.pulse {
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.3;
+    }
+}
+
+/* ── Empty state ── */
+.kb-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: var(--text-tertiary);
+    text-align: center;
+}
+
+.kb-empty i {
+    font-size: 40px;
+    opacity: 0.3;
+    margin-bottom: 12px;
+}
+
+.kb-empty p {
+    font-size: 13px;
+    font-weight: 500;
+    margin: 0;
+}
+
+.kb-empty-hint {
+    font-size: 11px;
+    opacity: 0.6;
+    margin-top: 4px !important;
+}
+
+/* ═══════ Column 3: Editor ═══════ */
+.kb-editor-col {
+    flex: 1;
+    overflow: hidden;
+    background: var(--glass-bg-secondary);
+}
+
+.kb-editor-empty {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--text-tertiary);
+    padding: 40px;
+}
+
+.kb-editor-empty i {
+    font-size: 56px;
+    opacity: 0.15;
+    margin-bottom: 16px;
+}
+
+.kb-editor-empty h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 6px;
+}
+
+.kb-editor-empty p {
+    font-size: 13px;
+    margin: 0;
+}
+
+.kb-editor-empty-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.kb-editor-empty-features div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    background: var(--glass-bg);
+    padding: 8px 14px;
+    border-radius: 8px;
+}
+
+.kb-editor-empty-features i {
+    font-size: 14px;
+    opacity: 1;
+    margin: 0;
+    color: #10b981;
+}
+
+/* ═══════ Upload Queue ═══════ */
+.kb-upload-queue {
+    border-top: 1px solid var(--border-primary);
+    background: var(--background-secondary);
+}
+
+.kb-upload-queue-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.kb-upload-queue-header:hover {
+    background: var(--glass-bg);
+}
+
+.kb-upload-queue-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.kb-upload-queue-badge {
+    background: rgba(59, 130, 246, 0.12);
+    color: #3b82f6;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.kb-upload-queue-done {
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.kb-upload-queue-list {
+    padding: 4px 10px 10px;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.kb-upload-queue-item {
+    padding: 6px 0;
+}
+
+.kb-upload-queue-item-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.kb-upload-queue-filename {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-primary);
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kb-upload-queue-status {
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.kb-upload-queue-bar-bg {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--glass-bg);
+    overflow: hidden;
+}
+
+.kb-upload-queue-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s;
+}
+
+.kb-upload-queue-error {
+    font-size: 9px;
+    color: #ef4444;
+    margin-top: 2px;
+}
+
+/* ── Animate spin (used globally) ── */
+@keyframes animate-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.animate-spin {
+    animation: animate-spin 1s linear infinite;
+}
+
+/* ═══════ Drawer Rail — Collapsed sidebar ═══════ */
+.kb-folder-rail,
+.kb-doclist-rail {
+    width: 42px;
+    min-width: 42px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 0;
+    gap: 6px;
+    border-right: 1px solid var(--border-primary);
+    background: var(--background-secondary);
+    overflow: hidden;
+    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.kb-rail-toggle {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 4px;
+}
+
+.kb-rail-toggle:hover {
+    background: var(--accent-primary);
+    color: #fff;
+}
+
+.kb-rail-icons {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    padding: 0 4px;
+}
+
+.kb-rail-item {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: var(--text-tertiary);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.12s;
+    margin: 0 auto;
+}
+
+.kb-rail-item:hover {
+    background: var(--glass-bg);
+    color: var(--text-primary);
+}
+
+.kb-rail-item.active {
+    background: rgba(16, 185, 129, 0.12);
+    color: #10b981;
+}
+
+.kb-rail-count {
+    font-size: 10px;
+    color: var(--text-tertiary);
+    font-weight: 700;
+    margin-top: 4px;
+}
+
+.kb-rail-upload {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: #10b981;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-top: auto;
+}
+
+.kb-rail-upload:hover {
+    background: #059669;
+    transform: scale(1.05);
+}
+
+/* ── Collapse button (doc list header) ── */
+.kb-collapse-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: var(--text-tertiary);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.12s;
+    flex-shrink: 0;
+}
+
+.kb-collapse-btn:hover {
+    background: var(--glass-bg);
+    color: var(--text-primary);
+}
+
+/* ═══════ PDF Viewer & Translation Refined Styles ═══════ */
+
+/* -- Header Controls (In DocEditor Header) -- */
+.pdf-mini-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-primary);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.15s;
+}
+.pdf-mini-btn:hover:not(:disabled) {
+    background: var(--glass-bg);
+    color: var(--accent-primary);
+    border-color: var(--accent-primary);
+}
+.pdf-mini-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.pdf-page-badge, .pdf-zoom-badge {
+    padding: 0 8px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    background: var(--glass-bg);
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    min-width: 50px;
+    justify-content: center;
+}
+
+.pdf-mini-select {
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border-primary);
+    background: var(--glass-bg);
+    color: var(--text-secondary);
+    font-size: 11px;
+    outline: none;
+    max-width: 120px;
+}
+
+/* -- Smart Divider -- */
+.pdf-smart-divider {
+    width: 10px;
+    margin: 0 -5px;
+    position: relative;
+    z-index: 10;
+    cursor: col-resize;
+    display: flex;
+    justify-content: center;
+    transition: background 0.2s;
+}
+.pdf-smart-divider:hover, .pdf-smart-divider.active {
+    background: rgba(16, 185, 129, 0.05);
+}
+.pdf-divider-line {
+    width: 1px;
+    height: 100%;
+    background: var(--border-primary);
+    transition: background 0.2s;
+}
+.pdf-smart-divider:hover .pdf-divider-line, .pdf-smart-divider.active .pdf-divider-line {
+    background: var(--accent-primary);
+    box-shadow: 0 0 8px var(--accent-primary);
+}
+.pdf-divider-handle {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 40px;
+    background: var(--background-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-tertiary);
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+}
+.pdf-smart-divider:hover .pdf-divider-handle {
+    opacity: 1;
+}
+
+/* -- Side Panel -- */
+.pdf-side-panel {
+    flex: 1;
+    flex-direction: column;
+    background: var(--background-primary);
+    border-left: 1px solid var(--border-primary);
+}
+.pdf-translate-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+.pdf-side-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border-primary);
+    background: var(--background-secondary);
+}
+.pdf-tab-btn {
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-tertiary);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.pdf-tab-btn.active {
+    background: var(--accent-primary);
+    color: #fff;
+}
+.pdf-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 1px solid #10b981;
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.pdf-action-btn:hover:not(:disabled) {
+    background: #10b981;
+    color: #fff;
+}
+.pdf-action-icon-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.pdf-action-icon-btn:hover {
+    color: var(--text-primary);
+    background: var(--glass-bg);
+}
+
+.pdf-translated-text {
+    flex: 1;
+    padding: 24px;
+    font-family: var(--font-primary);
+    font-size: 14px;
+    line-height: 1.85; /* Academic line height */
+    color: var(--text-primary);
+}
+.pdf-placeholder {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-tertiary);
+    font-style: italic;
+    font-size: 12px;
+}
+
+/* -- Progress & Settings -- */
+.pdf-mini-progress {
+    height: 2px;
+    background: var(--border-primary);
+    overflow: hidden;
+}
+.pdf-mini-progress-fill {
+    height: 100%;
+    background: #10b981;
+    transition: width 0.3s;
+}
+.pdf-mini-settings {
+    padding: 12px;
+    background: var(--background-secondary);
+    border-bottom: 1px solid var(--border-primary);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.pdf-mini-settings textarea {
+    width: 100%;
+    background: var(--glass-bg);
+    border: 1px solid var(--border-primary);
+    border-radius: 6px;
+    color: var(--text-primary);
+    padding: 8px;
+    font-size: 11px;
+    resize: vertical;
+}
+
+.pdf-translate-error-inline {
+    background: rgba(239, 68, 68, 0.1);
+    color: #ef4444;
+    padding: 8px 12px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pdf-loading-overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.4); z-index: 100;
+}
+.pdf-loading-spinner {
+    width: 32px; height: 32px;
+    border: 3px solid rgba(255,255,255,0.2);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: animate-spin 0.8s linear infinite;
+}
+
+.pulse {
+    animation: pulse 1.5s infinite;
+}
+
+/* ═══════ End PDF Styles ═══════ */
+
+/* ── Context menu ── */
+.kb-ctx-menu {
+    background: var(--background-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: 8px;
+    padding: 4px;
+    min-width: 130px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(12px);
+}
+
+.kb-ctx-menu button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 12px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.1s;
+    text-align: left;
+}
+
+.kb-ctx-menu button:hover {
+    background: var(--glass-bg);
+}
+
+.kb-ctx-menu button i {
+    font-size: 13px;
+    width: 16px;
+    text-align: center;
+}
+
+/* ── Batch actions ── */
+.kb-batch-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.kb-batch-move-select {
+    padding: 2px 8px !important;
+    border-radius: 6px !important;
+    font-size: 10px !important;
+    min-width: 80px;
+    height: 22px;
+}

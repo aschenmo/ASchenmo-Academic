@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>工作流功能测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .feature { margin: 15px 0; padding: 15px; border-radius: 8px; }
+        .success { background: #d4edda; color: #155724; }
+        .info { background: #d1ecf1; color: #0c5460; }
+        .warning { background: #fff3cd; color: #856404; }
+        button { margin: 5px; padding: 8px 12px; cursor: pointer; }
+        code { background: #f8f9fa; padding: 2px 6px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>🚀 ASchenmo Academic 工作流功能测试</h1>
+    
+    <div class="feature info">
+        <h3>✨ 新增功能</h3>
+        <ul>
+            <li><strong>📌 图钉固定</strong> - 点击图钉图标固定/取消固定工作流</li>
+            <li><strong>✏️ 重命名</strong> - 点击铅笔图标编辑工作流名称</li>
+            <li><strong>🔢 排序</strong> - 固定的工作流自动排在列表顶部</li>
+            <li><strong>⌨️ 快捷键</strong> - 编辑时按 Enter 保存，Esc 取消</li>
+        </ul>
+    </div>
+
+    <div class="feature warning">
+        <h3>🧪 测试步骤</h3>
+        <ol>
+            <li>在桌面应用中点击"我的工作流"</li>
+            <li>验证下拉菜单正常显示</li>
+            <li>测试图钉功能：点击图钉图标，观察颜色变化和排序</li>
+            <li>测试重命名功能：点击铅笔图标，输入新名称</li>
+            <li>测试快捷键：编辑时按 Enter/Esc</li>
+            <li>验证固定的工作流有 📌 图标显示</li>
+        </ol>
+    </div>
+
+    <div class="feature info">
+        <h3>🔧 技术实现</h3>
+        <ul>
+            <li><strong>Store 层</strong>: <code>updateSavedWorkflowName()</code> 和 <code>toggleWorkflowPin()</code></li>
+            <li><strong>类型系统</strong>: Workflow 接口新增 <code>isPinned?: boolean</code></li>
+            <li><strong>UI 状态</strong>: <code>editingWorkflowId</code> 和 <code>editingName</code></li>
+            <li><strong>事件处理</strong>: 防止事件冒泡，正确处理焦点</li>
+        </ul>
+    </div>
+
+    <div class="feature success">
+        <h3>✅ 预期效果</h3>
+        <ul>
+            <li>点击"我的工作流"显示包含所有保存工作流的下拉菜单</li>
+            <li>每个工作流项左侧有图钉按钮，点击后变色并重新排序</li>
+            <li>每个工作流项右侧有铅笔和删除按钮</li>
+            <li>点击铅笔后工作流名称变为可编辑输入框</li>
+            <li>编辑时按 Enter 保存，按 Esc 取消编辑</li>
+            <li>固定的工作流在名称旁显示 📌 图标</li>
+        </ul>
+    </div>
+
+    <button onclick="testInConsole()">在控制台运行测试</button>
+    <button onclick="showDebugInfo()">显示调试信息</button>
+
+    <div id="debug-info" style="margin-top: 20px;"></div>
+
+    <script>
+        function testInConsole() {
+            console.log('=== 工作流功能测试 ===');
+            
+            // 检查 localStorage
+            const data = localStorage.getItem('orchestrator-storage');
+            if (data) {
+                try {
+                    const workflows = JSON.parse(data);
+                    console.log('✅ 找到保存的工作流:', workflows.length);
+                    workflows.forEach((w, i) => {
+                        console.log(`  ${i + 1}. ${w.name} (固定: ${w.isPinned ? '是' : '否'})`);
+                    });
+                } catch (e) {
+                    console.error('❌ 数据解析失败:', e.message);
+                }
+            } else {
+                console.log('ℹ️ 没有找到保存的工作流');
+            }
+            
+            console.log('=== 测试完成 ===');
+        }
+
+        function showDebugInfo() {
+            const debugDiv = document.getElementById('debug-info');
+            const data = localStorage.getItem('orchestrator-storage');
+            
+            let html = '<h3>🔍 调试信息</h3>';
+            
+            if (data) {
+                try {
+                    const workflows = JSON.parse(data);
+                    html += `<p><strong>工作流数量:</strong> ${workflows.length}</p>`;
+                    html += '<h4>工作流详情:</h4>';
+                    html += '<ul>';
+                    workflows.forEach(w => {
+                        html += `<li>
+                            <strong>${w.name}</strong><br>
+                            ID: ${w.id}<br>
+                            固定: ${w.isPinned ? '✅' : '❌'}<br>
+                            更新时间: ${new Date(w.updatedAt).toLocaleString()}
+                        </li>`;
+                    });
+                    html += '</ul>';
+                } catch (e) {
+                    html += `<p style="color: red;">❌ 数据解析错误: ${e.message}</p>`;
+                }
+            } else {
+                html += '<p>ℹ️ 没有保存的工作流数据</p>';
+            }
+            
+            debugDiv.innerHTML = html;
+        }
+        
+        // 页面加载时显示基本信息
+        showDebugInfo();
+    </script>
+</body>
+</html>

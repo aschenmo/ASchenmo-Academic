@@ -1,0 +1,14 @@
+pub mod app;
+pub mod settings;
+pub mod orchestrator;
+pub mod chat;
+pub mod kb;
+pub mod sciplot;
+pub mod upscayl;
+pub mod sidecar_cmd;
+pub mod auth;
+pub mod search;
+pub mod terminology;
+pub mod institution_auth;
+pub mod bio_icons;
+pub mod biodiagram;

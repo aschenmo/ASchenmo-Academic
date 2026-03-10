@@ -1,0 +1,52 @@
+# ASchenmo Academic — Python Backend Sidecar
+
+# Core: LiteLLM Proxy
+uvicorn>=0.30.0
+fastapi>=0.115.0
+litellm>=1.50.0
+backoff>=2.2.0
+
+# AI Agent Orchestration (Phase 5)
+langgraph>=1.0.0
+langchain-core>=0.1.0
+
+# Search Tools (Phase 5)
+# Web Search
+tavily-python>=0.5.0
+httpx>=0.27.0
+
+# Academic Search
+# openalex-py>=0.1.0  # Optional: OpenAlex Python client
+# pyunpaywall>=0.1.0  # Optional: Unpaywall Python client
+
+# Vector DB & Embeddings (Phase 5)
+lancedb>=0.15.0
+fastembed>=0.3.0
+
+# Testing (Phase 6)
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+pytest-cov>=4.1.0
+pytest-timeout>=2.1.0
+pytest-mock>=3.11.0
+
+# Scientific Plotting
+plotly>=5.24.0
+kaleido>=0.2.1
+sympy>=1.13.0
+RestrictedPython>=7.0
+
+# Image Upscaling (fallback if upscayl-ncnn not available)
+# realesrgan>=0.3.0
+# basicsr>=1.4.0
+
+# Document Intelligence
+kreuzberg>=0.2.0
+markitdown
+pypdf>=4.0.0
+python-docx
+python-pptx
+openpyxl
+
+# Document Parsing
+# mineru-client (custom, Phase 3)

@@ -1,0 +1,37 @@
+# ── Rust ──
+/target
+/src-tauri/target
+
+# ── Node ──
+node_modules
+dist
+.turbo
+
+# ── Python ──
+backend-python/__pycache__
+backend-python/.venv
+*.pyc
+
+# ── IDE ──
+.idea
+.vscode
+*.swp
+
+# ── OS ──
+.DS_Store
+Thumbs.db
+
+# ── Environment ──
+.env
+.env.local
+.env.production
+
+# ── AnythingLLM submodule build ──
+anything-llm/server/node_modules
+anything-llm/collector/node_modules
+
+# ── Data ──
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.gitnexus

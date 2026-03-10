@@ -1,0 +1,2 @@
+"""BioDiagram generation package."""
+

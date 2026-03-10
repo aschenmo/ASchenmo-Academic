@@ -1,0 +1,562 @@
+/* MdEditor.css — Styles for the Tiptap-based Markdown editor */
+
+.md-editor-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--background-primary);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* ── Toolbar ── */
+
+.md-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border-primary);
+    background: var(--background-secondary);
+    flex-wrap: wrap;
+}
+
+.md-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+}
+
+.md-toolbar-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border-primary);
+    margin: 0 6px;
+}
+
+.md-toolbar-btn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+}
+
+.md-toolbar-btn:hover {
+    background: var(--background-tertiary);
+    color: var(--text-primary);
+}
+
+.md-toolbar-btn.active {
+    background: var(--accent-primary);
+    color: white;
+}
+
+.md-toolbar-btn:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+/* Mode switcher */
+.md-mode-switcher {
+    display: flex;
+    gap: 2px;
+    margin-left: auto;
+    background: var(--background-tertiary);
+    border-radius: 6px;
+    padding: 2px;
+}
+
+.md-mode-btn {
+    padding: 4px 10px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-tertiary);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.md-mode-btn.active {
+    background: var(--background-primary);
+    color: var(--text-primary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* ── Editor Content ── */
+
+.md-editor-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 32px;
+}
+
+.md-editor-content .tiptap {
+    outline: none;
+    min-height: 300px;
+    font-family: -apple-system, 'Segoe UI', 'Noto Sans SC', sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--text-primary);
+}
+
+.md-editor-content .tiptap p {
+    margin: 0.5em 0;
+}
+
+.md-editor-content .tiptap h1 {
+    font-size: 1.75em;
+    font-weight: 800;
+    margin: 1em 0 0.5em;
+    padding-bottom: 0.3em;
+    border-bottom: 2px solid var(--border-primary);
+}
+
+.md-editor-content .tiptap h2 {
+    font-size: 1.4em;
+    font-weight: 700;
+    margin: 0.8em 0 0.4em;
+    padding-bottom: 0.2em;
+    border-bottom: 1px solid var(--border-primary);
+}
+
+.md-editor-content .tiptap h3 {
+    font-size: 1.2em;
+    font-weight: 600;
+    margin: 0.6em 0 0.3em;
+}
+
+.md-editor-content .tiptap blockquote {
+    margin: 0.8em 0;
+    padding: 0.5em 1em;
+    border-left: 4px solid var(--accent-primary);
+    background: rgba(var(--accent-primary-rgb, 59, 130, 246), 0.05);
+    border-radius: 0 8px 8px 0;
+    color: var(--text-secondary);
+}
+
+.md-editor-content .tiptap pre {
+    margin: 0.8em 0;
+    padding: 1em;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    border: 1px solid var(--border-primary);
+    overflow-x: auto;
+}
+
+.md-editor-content .tiptap pre code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    color: var(--text-primary);
+}
+
+.md-editor-content .tiptap code {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.15);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9em;
+    color: #e879f9;
+}
+
+.md-editor-content .tiptap ul,
+.md-editor-content .tiptap ol {
+    padding-left: 1.5em;
+    margin: 0.5em 0;
+}
+
+.md-editor-content .tiptap li {
+    margin: 0.2em 0;
+}
+
+.md-editor-content .tiptap hr {
+    border: none;
+    border-top: 2px solid var(--border-primary);
+    margin: 1.5em 0;
+}
+
+.md-editor-content .tiptap a {
+    color: var(--accent-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* Placeholder */
+.md-editor-content .tiptap p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    color: var(--text-tertiary);
+    pointer-events: none;
+    height: 0;
+    font-style: italic;
+}
+
+/* ── Source Mode ── */
+
+.md-source-editor {
+    flex: 1;
+    width: 100%;
+    padding: 24px 32px;
+    background: rgba(0, 0, 0, 0.2);
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #a5f3fc;
+    tab-size: 4;
+}
+
+.md-source-editor::placeholder {
+    color: var(--text-tertiary);
+    font-style: italic;
+}
+
+/* ── Split Mode ── */
+
+.md-split-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+.md-split-container>* {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.md-split-divider {
+    width: 1px;
+    background: var(--border-primary);
+    flex-shrink: 0;
+}
+
+/* ── Math / Mermaid blocks ── */
+
+.math-block-container {
+    text-align: center;
+    padding: 1em;
+    margin: 0.8em 0;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 8px;
+}
+
+.math-inline-container {
+    display: inline;
+}
+
+.math-error,
+.mermaid-error {
+    color: #ef4444;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+/* ── Status bar ── */
+
+.md-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: var(--text-tertiary);
+    border-top: 1px solid var(--border-primary);
+    background: var(--background-secondary);
+}
+
+/* ═══════ Toolbar Popovers (Table/Image/Link insert) ═══════ */
+.md-popover {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 4px;
+    min-width: 200px;
+    background: var(--background-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.md-popover-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+}
+
+.md-popover-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.md-popover-row label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    min-width: 30px;
+}
+
+.md-popover-row input {
+    flex: 1;
+    padding: 4px 8px !important;
+    border-radius: 6px !important;
+    font-size: 12px !important;
+    height: 28px !important;
+    min-width: 0;
+}
+
+.md-popover-btn {
+    width: 100%;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: none;
+    background: var(--primary-500);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+    margin-top: 4px;
+}
+
+.md-popover-btn:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.md-popover-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* ═══════ PDF Viewer Toolbar ═══════ */
+.pdf-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border-primary);
+    background: var(--background-secondary);
+    font-size: 12px;
+}
+
+.pdf-toolbar-left,
+.pdf-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pdf-page-indicator {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.pdf-page-input {
+    width: 40px !important;
+    height: 24px !important;
+    text-align: center;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    padding: 0 4px !important;
+    border-radius: 4px !important;
+    border: 1px solid var(--border-primary) !important;
+    background: var(--glass-bg) !important;
+    color: var(--text-primary) !important;
+}
+
+.pdf-zoom-label {
+    color: var(--text-tertiary);
+    width: 36px;
+    text-align: center;
+    font-size: 11px;
+}
+
+/* ═══════ PDF Translation Panel — Simplified Layout ═══════ */
+/* Layout: PDF(left) | translate-panel(right) */
+/* translate-panel = topbar + progress + result + settings */
+
+.pdf-translate-panel {
+    flex: 1;
+    max-width: 480px;
+    min-width: 320px;
+    overflow: hidden;
+    background: var(--background-primary);
+    display: flex;
+    flex-direction: column;
+}
+
+/* ── Top control bar ── */
+.pdf-translate-topbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border-primary);
+    background: var(--background-secondary);
+    flex-wrap: wrap;
+}
+
+.pdf-translate-select {
+    height: 28px;
+    padding: 0 8px !important;
+    border-radius: 6px !important;
+    font-size: 11px !important;
+    font-weight: 600;
+    min-width: 0;
+    max-width: 140px;
+    border: 1px solid var(--border-primary) !important;
+    background: var(--glass-bg) !important;
+    color: var(--text-primary) !important;
+}
+
+.pdf-translate-btn,
+.pdf-translate-clear-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+    white-space: nowrap;
+}
+
+.pdf-translate-btn:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.pdf-translate-clear-btn {
+    background: rgba(100, 116, 139, 0.2);
+    color: var(--text-secondary);
+}
+
+.pdf-translate-clear-btn:hover:not(:disabled) {
+    background: rgba(100, 116, 139, 0.3);
+}
+
+.pdf-translate-btn:disabled,
+.pdf-translate-clear-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* ── Progress bar ── */
+.pdf-translate-progress-wrap {
+    padding: 8px 14px 10px;
+    border-bottom: 1px solid var(--border-primary);
+}
+
+.pdf-translate-progress-bar {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.12);
+    overflow: hidden;
+}
+
+.pdf-translate-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #10b981);
+    transition: width 0.25s ease;
+}
+
+.pdf-translate-progress-text {
+    margin-top: 5px;
+    font-size: 10px;
+    color: var(--text-tertiary);
+}
+
+/* ── Error ── */
+.pdf-translate-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #ef4444;
+    border-bottom: 1px solid var(--border-primary);
+    background: rgba(239, 68, 68, 0.05);
+}
+
+/* ── Result area ── */
+.pdf-translate-result {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px;
+}
+
+.pdf-translate-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--text-tertiary);
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* ── Collapsible settings ── */
+.pdf-translate-settings {
+    border-top: 1px solid var(--border-primary);
+    padding: 12px 16px;
+    background: var(--background-secondary);
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.pdf-translate-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+}
+
+.pdf-translate-row label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.pdf-translate-row select,
+.pdf-translate-row textarea {
+    width: 100%;
+    font-size: 11px !important;
+    padding: 6px 8px !important;
+    border-radius: 6px !important;
+    resize: vertical;
+}
+
+.pdf-translate-row textarea {
+    min-height: 68px;
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.5;
+}

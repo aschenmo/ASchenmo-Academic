@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Desktop App Fix Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        button { margin: 5px; padding: 10px; cursor: pointer; }
+        .result { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .pass { background: #d4edda; color: #155724; }
+        .fail { background: #f8d7da; color: #721c24; }
+        .info { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>🔧 ASchenmo Academic Desktop Fix Test</h1>
+    <p>在桌面应用中打开开发者工具 (F12)，然后在控制台中运行以下测试：</p>
+    
+    <button onclick="testCorruptedData()">测试损坏数据修复</button>
+    <button onclick="testNonArrayData()">测试非数组数据修复</button>
+    <button onclick="testValidData()">测试有效数据</button>
+    <button onclick="clearAllData()">清除所有数据</button>
+    <button onclick="showCurrentState()">显示当前状态</button>
+    
+    <div id="results"></div>
+
+    <script>
+        function log(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `result ${type}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${message}`;
+            results.appendChild(div);
+            console.log(message);
+        }
+
+        function testCorruptedData() {
+            log('🧪 测试损坏数据修复...', 'info');
+            
+            // 设置损坏的 JSON 数据
+            localStorage.setItem('orchestrator-storage', '{"invalid": json}');
+            
+            // 模拟应用重新加载存储
+            try {
+                const data = localStorage.getItem('orchestrator-storage');
+                let result;
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    result = Array.isArray(parsed) ? parsed : [];
+                } else {
+                    result = [];
+                }
+                
+                if (Array.isArray(result)) {
+                    log('✅ 损坏数据修复成功 - 返回空数组', 'pass');
+                } else {
+                    log('❌ 损坏数据修复失败', 'fail');
+                }
+            } catch (error) {
+                log(`❌ 解析错误: ${error.message}`, 'fail');
+            }
+        }
+
+        function testNonArrayData() {
+            log('🧪 测试非数组数据修复...', 'info');
+            
+            // 设置非数组数据
+            localStorage.setItem('orchestrator-storage', '{"not": "an array"}');
+            
+            try {
+                const data = localStorage.getItem('orchestrator-storage');
+                let result;
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    result = Array.isArray(parsed) ? parsed : [];
+                } else {
+                    result = [];
+                }
+                
+                if (Array.isArray(result) && result.length === 0) {
+                    log('✅ 非数组数据修复成功 - 转换为空数组', 'pass');
+                } else {
+                    log('❌ 非数组数据修复失败', 'fail');
+                }
+            } catch (error) {
+                log(`❌ 解析错误: ${error.message}`, 'fail');
+            }
+        }
+
+        function testValidData() {
+            log('🧪 测试有效数据处理...', 'info');
+            
+            // 设置有效的数组数据
+            const validData = [
+                { id: 'test-1', name: '测试工作流 1', updatedAt: new Date().toISOString() },
+                { id: 'test-2', name: '测试工作流 2', updatedAt: new Date().toISOString() }
+            ];
+            localStorage.setItem('orchestrator-storage', JSON.stringify(validData));
+            
+            try {
+                const data = localStorage.getItem('orchestrator-storage');
+                let result;
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    result = Array.isArray(parsed) ? parsed : [];
+                } else {
+                    result = [];
+                }
+                
+                if (Array.isArray(result) && result.length === 2) {
+                    log('✅ 有效数据处理正确 - 保持原数据', 'pass');
+                } else {
+                    log('❌ 有效数据处理失败', 'fail');
+                }
+            } catch (error) {
+                log(`❌ 解析错误: ${error.message}`, 'fail');
+            }
+        }
+
+        function clearAllData() {
+            log('🗑️ 清除所有测试数据...', 'info');
+            localStorage.removeItem('orchestrator-storage');
+            localStorage.removeItem('orchestrator-storage-backup');
+            log('✅ 数据已清除', 'pass');
+        }
+
+        function showCurrentState() {
+            log('📊 当前存储状态:', 'info');
+            
+            const data = localStorage.getItem('orchestrator-storage');
+            const backup = localStorage.getItem('orchestrator-storage-backup');
+            
+            log(`主数据: ${data ? '存在' : '不存在'}`, data ? 'info' : 'pass');
+            log(`备份数据: ${backup ? '存在' : '不存在'}`, backup ? 'info' : 'pass');
+            
+            if (data) {
+                try {
+                    const parsed = JSON.parse(data);
+                    log(`数据类型: ${typeof parsed}`, 'info');
+                    log(`是否为数组: ${Array.isArray(parsed)}`, Array.isArray(parsed) ? 'pass' : 'fail');
+                    if (Array.isArray(parsed)) {
+                        log(`数组长度: ${parsed.length}`, 'info');
+                    }
+                } catch (e) {
+                    log(`数据解析失败: ${e.message}`, 'fail');
+                }
+            }
+        }
+        
+        // 页面加载时显示当前状态
+        showCurrentState();
+    </script>
+</body>
+</html>

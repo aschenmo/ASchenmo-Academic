@@ -1,0 +1,3 @@
+[submodule "ASchenmo-Academic/vendor/anything-llm"]
+	path = ASchenmo-Academic/vendor/anything-llm
+	url = https://github.com/Mintplex-Labs/anything-llm.git

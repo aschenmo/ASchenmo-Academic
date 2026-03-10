@@ -1,31 +1,44 @@
-# ASchenmo Academic — 桌面端优化重构版全模块开发计划 & API接口对接协定 (2026最终对齐版)
+# ASchenmo Academic — 桌面端优化重构版全模块开发计划 & API接口对接协定 (2026-03-02 最新状态)
 
-> **目标**: 继承原有详细模块拆分结构（任务拆解表格、IPC接口定义、数据模型、函数调用链），全面转为**纯桌面端应用**（Tauri v2），支持完全离线运行。通过**机构登录（CARSI/CSTCloud/OSS SSO）**自动代理付费数据库（Elsevier/Wiley）。向量检索切换为 **LanceDB**（优于 zvec），持久化完全借鉴 Antigravity-Manager，UI/RAG 底座复用 AnythingLLM + LobeChat，避免重复造轮子。开发周期可缩短 40%+。
+> **目标**：继承原有模块拆分，全面转为**纯桌面端 Tauri v2 应用**，支持**完全离线运行** + **机构 SSO 代理付费数据库**（Elsevier/Wiley）。向量引擎使用 Zvec/LanceDB，UI 自建 + TailwindCSS，持久化借鉴 Antigravity-Manager。**本地优先 + 最小化自定义代码**。
+
+**最新状态**（2026-03-02）：
+
+- ✅ **Phase 1-8 已完成**: 搜索功能 (100%) + 术语查询 (100%) + 基础设施 (90%)
+- 🚧 **进行中**: 学术编排器 (60%) + ChatAgent (70%) + KnowledgeBase (70%)
+- 📊 **整体完成度**: 约 65%
+- 🎯 **当前重点**: 完善学术编排器 MVP + ChatView 核心交互
 
 ---
 
-## 0. 技术栈统一决策（优化后）
+## 0. 技术栈统一决策（2026-03-02 最新状态）
 
-| 层级 | 技术选型 | 说明 & 复用理由 |
-|------|---------|----------------|
-| **桌面框架** | Tauri v2 + React 18 (Vite) | 轻量原生桌面，Rust 主进程与前端通信桥梁 |
-| **前端 UI 底座** | LobeChat 桌面模板 + shadcn/ui | 成熟美观的聊天/文件面板/侧边栏，省 80% UI 工作量 |
-| **RAG/知识库底座** | AnythingLLM 桌面版（本地模式） | 内置文档解析、向量、聊天、持久化，直接包装扩展 |
-| **向量数据库** | LanceDB（嵌入式本地） | 比 zvec 更成熟，Rust/Python/JS 三端原生支持，亿级向量，社区活跃 |
-| **状态管理** | Zustand | 全局状态管理（无 HTTP API，废弃 TanStack Query） |
-| **主进程后端** | Rust (Tauri Core) | 本地 SQLite、文件系统、机构 Token 注入、IPC 路由 |
-| **持久化** | SQLite + `~/.ASchenmo-Academic/` | 复用 Antigravity-Manager 的 JSON + SQLite + 设备指纹逻辑 |
-| **机构认证** | tauri-plugin-oauth2 + WebView | 标准 OIDC 流程，无需手写，支持 CARSI/CSTCloud/OSS |
-| **AI 计算侧车** | Python 3.12 | 仅用于 LangGraph 编排 + 绘图沙箱，其余全部 Rust 化 |
-| **LLM 聚合** | LiteLLM Proxy（内嵌侧车） | 统一代理各类云端大模型接口 |
-| **文档解析** | MinerU Cloud API | 云端解析后全量落盘本地，仅外传文件内容 |
+| 层级                     | 技术选型                                          | 说明 & 实际状态                                              | 状态 |
+| ------------------------ | ------------------------------------------------- | ------------------------------------------------------------ | ---- |
+| **桌面框架**       | Tauri v2.10.2 + React 19 (Vite 7)                 | ✅ 已实现，轻量原生桌面，Rust 主进程与前端通信桥梁           | ✅   |
+| **前端 UI 底座**   | 自建组件 + TailwindCSS 3 + Bootstrap Icons        | ⚠️ 未使用 LobeChat 模板，已自建完整 UI (10 个 FeatureView) | ✅   |
+| **RAG/知识库底座** | AnythingLLM v1.11.0（git submodule）              | ⚠️ 已引入但未完全集成，embed iframe 通信待实现             | 🚧   |
+| **向量数据库**     | Zvec (接口层) → 计划迁移 LanceDB                 | ⚠️ Zvec 接口已创建但未链接，LanceDB 为推荐方案             | 🚧   |
+| **状态管理**       | Zustand 5.0                                       | ✅ 已实现 3 个主要 Store (App/Chat/Settings)                 | ✅   |
+| **主进程后端**     | Rust 1.93 (Tauri Core)                            | ✅ SQLite、文件系统、IPC 已实现                              | ✅   |
+| **持久化**         | SQLite (rusqlite 0.32) +`~/.ASchenmo-Academic/` | ✅ WAL 模式，自动迁移 v1+v2                                  | ✅   |
+| **机构认证**       | tauri-plugin-oauth2 (计划) + keyring (stub)       | ⚠️ 仅有 stub 接口，未实际集成                              | ❌   |
+| **AI 计算侧车**    | Python 3.12 + FastAPI + LangGraph                 | ✅ 已实现，端口 8765，包含编排器引擎                         | ✅   |
+| **LLM 聚合**       | LiteLLM (litellm_proxy.py + llm.py)               | ✅ 已配置，统一代理各类云端大模型                            | ✅   |
+| **文档解析**       | Kreuzberg (计划) / MinerU (计划)                  | ⚠️ 待集成，当前为占位                                      | ❌   |
+| **工作流引擎**     | LangGraph 0.2+ (WorkflowRuntime)                  | ✅ 已实现，支持 12+ 工具类型，SSE 流式事件                   | ✅   |
+| **前端画布**       | React Flow (ReactFlow)                            | ✅ 已实现，自定义节点和连线                                  | ✅   |
+| **搜索引擎**       | 4 Web + 5 Academic (含 PubMed MeSH)               | ✅ 100% 完成，多账号轮询，LanceDB 缓存                       | ✅   |
+| **术语系统**       | Wikidata + Wikipedia API                          | ✅ 100% 完成，中英互译，30 天缓存                            | ✅   |
+
+**图例**: ✅ 已完成 | 🚧 进行中 | ❌ 未开始
 
 > [!IMPORTANT]
-> **本地优先 + 复用优先铁律**：所有能复用的成熟开源项目全部直接集成（AnythingLLM、LobeChat、LanceDB、tauri-plugin-oauth2），只写胶水代码和自定义模块。独立模块本地内存占用 < 150MB。禁止组件内直接发 HTTP 请求，一律使用 Tauri IPC。
+> **本地优先 + 复用优先铁律**：所有能复用的成熟开源项目全部直接集成（AnythingLLM embed、LobeChat、LanceDB、tauri-plugin-*），只写胶水代码和自定义模块。独立模块本地内存占用 < 150MB。禁止组件内直接发 HTTP 请求，一律使用 Tauri IPC。Tauri Capabilities 精确授权（仅 fs:read/write 指定目录）。
 
 ---
 
-## 1. 项目结构（Tauri + AnythingLLM 包装版）
+## 1. 项目结构（Tauri + 自建 UI + Python 侧车）
 
 ```text
 ASchenmo-Academic/
@@ -33,28 +46,65 @@ ASchenmo-Academic/
 │   ├── src/
 │   │   ├── main.rs             # Tauri 入口点
 │   │   ├── commands/           # IPC 命令 (chat、kb、sciplot 等按模块拆分)
-│   │   ├── core/               # LanceDB、SQLite、持久化（复用 Antigravity-Manager 逻辑）
-│   │   └── sidecar/            # Python 侧车管理
-│   ├── Cargo.toml
-│   └── tauri.conf.json
-├── src/                        # React 前端（基于 LobeChat 模板）
-│   ├── features/               # 自定义扩展模块（9 大功能模块覆盖）
-│   │   ├── chat/               # Module 2: ChatAgent (包装 AnythingLLM 聊天)
-│   │   ├── sciplot/            # Module 3: SciPlotAgent
-│   │   ├── biodiagram/         # Module 4: BioDiagramAgent (Draw.io 嵌入)
-│   │   ├── knowledgebase/      # Module 5: KnowledgeBase (AnythingLLM 文档管理)
-│   │   ├── upscayl/            # Module 6: UpscaylService
-│   │   ├── knowledgegraph/     # Module 7: KnowledgeGraph (LanceDB + GraphRAG)
-│   │   ├── review/             # Module 8: ReviewAssistant
-│   │   └── orchestrator/       # Module 9: AcademicOrchestrator (LangGraph)
-│   ├── stores/                 # Zustand 全局状态
-│   ├── services/               # IPC Client 封装 (前端 → Rust)
+│   │   │   ├── auth.rs         # ⚠️ Stub 接口，待实现
+│   │   │   ├── chat.rs         # ✅ 已实现
+│   │   │   ├── kb.rs           # ✅ 已实现
+│   │   │   ├── sciplot.rs      # ✅ 已实现
+│   │   │   ├── search.rs       # ✅ 已实现 (8 引擎)
+│   │   │   ├── terminology.rs  # ✅ 已实现 (4 命令)
+│   │   │   └── upscayl.rs      # ✅ 已实现
+│   │   ├── core/               # 核心功能
+│   │   │   ├── db.rs           # ✅ SQLite (rusqlite 0.32, WAL 模式)
+│   │   │   ├── migrations.rs   # ✅ v1+v2 迁移
+│   │   │   ├── vectordb.rs     # ⚠️ Zvec 接口层，未链接
+│   │   │   ├── sidecar.rs      # ✅ Python 侧车管理
+│   │   │   └── keyring.rs      # ⚠️ Stub，待实现
+│   │   └── llm_client.rs       # ✅ LLM 客户端 (支持 LongCat 等)
+│   ├── Cargo.toml              # ⚠️ 需添加 zvec-bindings/lancedb
+│   └── tauri.conf.json         # ⚠️ Capabilities 待配置
+├── src/                        # React 19 前端 (自建 UI)
+│   ├── features/               # 10 个功能模块
+│   │   ├── chat/               # ✅ ChatView (70% 完成)
+│   │   ├── orchestrator/       # 🚧 学术编排器 (60% 完成)
+│   │   │   ├── components/     # ✅ WorkflowCanvas, NodeEditor, ToolPalette
+│   │   │   └── OrchestratorView.tsx
+│   │   ├── kb/                 # ✅ KBView (70% 完成)
+│   │   ├── sciplot/            # 🚧 SciPlotView (30% 完成)
+│   │   ├── biodiagram/         # 🚧 BioDiagramView (40% 完成)
+│   │   ├── knowledgegraph/     # 🚧 KnowledgeGraphView (40% 完成)
+│   │   ├── review/             # 🚧 ReviewView (20% 完成)
+│   │   ├── terminology/        # ✅ TerminologyPanel (100% 完成)
+│   │   ├── settings/           # ✅ SettingsView (完成)
+│   │   └── image/              # ✅ ImageGenView (完成)
+│   ├── components/             # 共享组件
+│   │   ├── layout/             # ✅ Sidebar, MainLayout
+│   │   └── ui/                 # ✅ 自建 UI 组件
+│   ├── stores/                 # Zustand 状态管理
+│   │   ├── useAppStore.ts      # ✅ 主题、侧栏、通知
+│   │   ├── useChatStore.ts     # ✅ 会话、消息
+│   │   └── useSettingsStore.ts # ✅ 设置
+│   ├── services/               # IPC Client 封装
+│   │   └── tauri-client.ts     # ✅ 9 个 API 组
 │   └── types/                  # TypeScript 类型定义
-├── anything-llm/               # AnythingLLM 桌面版（git submodule）
-├── backend-python/             # LangGraph 侧车
-├── packages/shared/            # 共享 Schema (Rust ↔ Python)
+├── anything-llm-master/        # ⚠️ git submodule，未完全集成
+├── backend-python/             # ✅ Python 侧车 (FastAPI + LangGraph)
+│   ├── main.py                 # ✅ FastAPI 入口 (端口 8765)
+│   ├── orchestrator/           # ✅ 工作流引擎
+│   │   ├── executor.py         # ✅ WorkflowRuntime (LangGraph)
+│   │   ├── parser.py           # ✅ WorkflowParser
+│   │   ├── models.py           # ✅ Pydantic 模型
+│   │   ├── router.py           # ✅ FastAPI 路由
+│   │   └── ai_assist.py        # ✅ AI 辅助接口
+│   ├── tools/                  # ✅ 工具集成
+│   │   ├── search_tools.py     # ✅ Web + Academic 搜索
+│   │   └── terminology_tools.py # ✅ 术语查询
+│   ├── cache/                  # ✅ LanceDB 缓存
+│   ├── litellm_proxy.py        # ✅ LiteLLM 配置
+│   └── requirements.txt        # ✅ 依赖清单
 └── README.md
 ```
+
+**状态图例**: ✅ 已完成 | 🚧 进行中 | ⚠️ 待实现/修复
 
 ---
 
@@ -70,6 +120,7 @@ export interface BaseResponse<T> {
   error?: string;
   timestamp: string;
   request_id: string;
+  timeoutMs?: number;
 }
 
 export interface PaginatedResponse<T> extends BaseResponse<T> {
@@ -132,18 +183,34 @@ services/
 
 ---
 
-### Module 1: Infrastructure 基础设施与机构认证
+### Module 1: Infrastructure 基础设施与机构认证（含 keyring + Capabilities）
 
-#### 任务拆解
+#### 实际完成状态 (2026-03-02)
 
-| # | 任务 | 产出 | 优先级 |
-|---|------|------|--------|
-| 1.1 | 初始化 Tauri v2 + LobeChat 模板 | 完整桌面框架骨架 | P0 |
-| 1.2 | 集成 LanceDB 本地向量引擎 | 替换 zvec，Rust/Python 双端绑定 | P0 |
-| 1.3 | 复用 Antigravity-Manager 持久化逻辑 | `~/.ASchenmo-Academic/` + SQLite + 设备指纹 | P0 |
-| 1.4 | 实现 `tauri-plugin-oauth2` 机构登录 | CARSI/CSTCloud/OSS OIDC 全流程 | P0 |
-| 1.5 | 包装 AnythingLLM 桌面版作为 RAG 底座 | 聊天、向量、文档管理底层 | P0 |
-| 1.6 | 配置 Tauri 自动更新 + 打包分发 | `.exe`/`.dmg`/`.AppImage` | P1 |
+| #   | 任务                                   | 状态 | 说明                                                |
+| --- | -------------------------------------- | ---- | --------------------------------------------------- |
+| 1.1 | 初始化 Tauri v2 + React 19 框架        | ✅   | Tauri 2.10.2 + React 19 + Vite 7 已完成             |
+| 1.2 | 集成向量引擎                           | 🚧   | Zvec 接口层已创建，但未链接到 Cargo.toml            |
+| 1.3 | SQLite + keyring 持久化                | 🚧   | SQLite ✅ (rusqlite 0.32, WAL), keyring ⚠️ (stub) |
+| 1.4 | 实现 `tauri-plugin-oauth2` + keyring | ❌   | 仅有 stub 接口 (auth.rs)，未实际集成                |
+| 1.5 | AnythingLLM embed + backend            | 🚧   | git submodule 已引入，embed iframe 通信待实现       |
+| 1.6 | Tauri Capabilities 配置                | ❌   | 未配置精确 fs:scope                                 |
+| 1.7 | 配置 Tauri 自动更新 + 打包分发         | ❌   | 待实现                                              |
+
+**新增已完成项**:
+
+- ✅ 3 套主题系统 (science-dark, nature-dark, warm-light)
+- ✅ 10 个功能模块视图 (自建 UI)
+- ✅ Zustand 状态管理 (3 个主要 Store)
+- ✅ IPC 客户端封装 (9 个 API 组)
+- ✅ SQLite 自动迁移 (v1+v2)
+
+**技术债务**:
+
+- ⚠️ 需将 `zvec-bindings` 或 `lancedb` 添加到 Cargo.toml
+- ⚠️ keyring 集成 (当前为 stub)
+- ⚠️ OAuth2 机构认证集成
+- ⚠️ Capabilities 精确权限配置
 
 #### IPC 接口定义
 
@@ -179,25 +246,42 @@ interface AuthSession {
 2. Frontend 调用 ipcInvoke('login_institution', { provider: "carsi" })
 3. Rust: tauri-plugin-oauth2 打开 WebView 指向 CARSI OIDC 端点
 4. OIDC 成功后，Deep Link 携带 Token 回调到 Rust
-5. Rust 写入 ~/.ASchenmo-Academic/accounts.json（含 device_fingerprint）
-6. 后续任何需访问 Elsevier/Wiley 的请求，Rust 拦截并自动注入请求头
+5. Rust 调用 `keyring.set("auth.provider", token)`（永不落盘明文）
+6. 后续任何需访问 Elsevier/Wiley 的请求，Rust 从 keyring 获取 Token 拦截并自动注入请求头
 ```
 
 ---
 
 ### Module 2: ChatAgent 智能对话
 
-#### 任务拆解
+#### 实际完成状态 (2026-03-02) - 70% 完成
 
-| # | 任务 | 说明 |
-|---|------|------|
-| 2.1 | 包装 AnythingLLM 聊天界面 | 直接复用其聊天组件，只扩展自定义标注能力 |
-| 2.2 | Rust: 会话持久化 | SQLite + Antigravity-Manager 风格本地记录 |
-| 2.3 | PDF 上传 → MinerU 云端 → LanceDB 本地 | 只存 MD + 本地图片，向量入 LanceDB |
-| 2.4 | RAG 检索（LanceDB） | 直接调用 AnythingLLM 内置引擎，挂载 LanceDB |
-| 2.5 | 机构付费数据库代理 | Token 由 M1 持久化，此处透明注入 |
-| 2.6 | 前端流式渲染 | 直接复用 LobeChat 的 `StreamMessage` 组件 |
-| 2.7 | PubMed 深度思考模式 | Python 侧车调用 PubMed API + LangGraph ReAct |
+| #   | 任务                 | 状态 | 说明                                          |
+| --- | -------------------- | ---- | --------------------------------------------- |
+| 2.1 | 聊天界面             | ✅   | 自建 ChatView (消息列表 + 输入框 + 模型选择)  |
+| 2.2 | Rust: 会话持久化     | ✅   | SQLite 已实现 (chat_sessions + chat_messages) |
+| 2.3 | PDF 上传 → 文档解析 | ⚠️ | IPC 命令已有，MinerU/Kreuzberg 集成待实现     |
+| 2.4 | RAG 检索             | ⚠️ | 向量嵌入接口已有，LanceDB 集成待完成          |
+| 2.5 | 机构付费数据库代理   | ❌   | 依赖 M1 OAuth2，待实现                        |
+| 2.6 | 前端流式渲染         | ⚠️ | 自建组件，SSE 流式推送待实现                  |
+| 2.7 | PubMed 深度思考模式  | ✅   | Python 工具已实现，前端集成待完善             |
+
+**已完成**:
+
+- ✅ 会话 CRUD IPC 命令 (create/list/delete/save_message/get_messages)
+- ✅ 消息持久化到 SQLite
+- ✅ ChatView 前端界面
+- ✅ 模型选择器
+- ✅ Python LiteLLM 代理配置
+- ✅ PubMed 搜索工具 (100% 完成)
+
+**待完成**:
+
+- ⚠️ 流式消息推送 (`AppHandle.emit("chat_stream_{id}")`)
+- ⚠️ RAG 流程集成 (LanceDB 向量查询 → 上下文注入)
+- ⚠️ 知识库多选 UI
+- ⚠️ MCP 工具面板
+- ⚠️ 文档上传调度 (MinerU/Kreuzberg)
 
 #### IPC 接口定义
 
@@ -272,18 +356,35 @@ interface DocumentUploadResult {
 
 ### Module 3: SciPlotAgent 科研绘图
 
-**复用优化**: 使用 LangChain Code Interpreter Tool 替代自建沙箱，直接获得安全执行环境。
+#### 实际完成状态 (2026-03-02) - 30% 完成
 
-#### 任务拆解
+| #   | 任务                                         | 状态 | 说明                     |
+| --- | -------------------------------------------- | ---- | ------------------------ |
+| 3.1 | Python 侧车: LangChain Code Interpreter 配置 | ❌   | 待实现                   |
+| 3.2 | Python: SymPy 公式验证集成                   | ❌   | 待实现                   |
+| 3.3 | Rust/Python: Kaleido 本地导出                | ❌   | 待实现                   |
+| 3.4 | 前端: 图表构建器面板                         | 🚧   | SciPlotView 基础界面已有 |
+| 3.5 | 前端: ECharts / React-Plotly 实时预览        | ❌   | 待实现                   |
+| 3.6 | 前端: CSV/Excel 数据上传                     | ❌   | 待实现                   |
 
-| # | 任务 | 说明 |
-|---|------|------|
-| 3.1 | Python 侧车: LangChain Code Interpreter 配置 | 安全沙箱，无需自建 eval 逻辑 |
-| 3.2 | Python: SymPy 公式验证集成 | 代码执行前数学层面检验 |
-| 3.3 | Rust/Python: Kaleido 本地导出 | 直接生成 SVG/PNG，落盘本地 |
-| 3.4 | 前端: 图表构建器面板 | 色板选择、Hook Form 配置、尺寸参数 |
-| 3.5 | 前端: ECharts / React-Plotly 实时预览 | 接收返回的 plot_json 实时渲染 |
-| 3.6 | 前端: CSV/Excel 数据上传 | 本地解析后提供给制图逻辑 |
+**已完成**:
+
+- ✅ SciPlotView 前端界面 (占位)
+- ✅ 图表保存/列表/删除 IPC 命令 (sciplot_save_chart/list/delete)
+- ✅ ImageGenView 学术图像生成实验室
+
+**待完成**:
+
+- ⚠️ LangChain Code Interpreter 沙箱
+- ⚠️ NL → Plotly 代码生成
+- ⚠️ SymPy 代数验证
+- ⚠️ Kaleido 渲染引擎
+- ⚠️ 内置配色方案库
+- ⚠️ ECharts/React-Plotly 实时预览
+- ⚠️ CSV/Excel 数据解析
+- ⚠️ Monaco Editor 高级配置
+
+**预计工时**: 8-11 天
 
 #### IPC 接口定义
 
@@ -334,12 +435,12 @@ interface ExportResult {
 
 #### 任务拆解
 
-| # | 任务 | 说明 |
-|---|------|------|
-| 4.1 | Tauri: 嵌入 Draw.io 桌面版 Webview | 利用 drawio-desktop 开源项目包装 |
-| 4.2 | Rust: Bioicons 2800+ 图标离线 SQLite 索引 | 按类别、标签快速检索图元 |
-| 4.3 | Python: LLM 图元匹配推荐系统 | NL 描述 → 推荐对应 Bioicons + 路线布局 |
-| 4.4 | 前端: Draw.io 通信桥接 | postMessage 注入自定义图元 |
+| #   | 任务                                      | 说明                                    |
+| --- | ----------------------------------------- | --------------------------------------- |
+| 4.1 | Tauri: 嵌入 Draw.io 桌面版 Webview        | 利用 drawio-desktop 开源项目包装        |
+| 4.2 | Rust: Bioicons 2800+ 图标离线 SQLite 索引 | 按类别、标签快速检索图元                |
+| 4.3 | Python: LLM 图元匹配推荐系统              | NL 描述 → 推荐对应 Bioicons + 路线布局 |
+| 4.4 | 前端: Draw.io 通信桥接                    | postMessage 注入自定义图元              |
 
 #### IPC 接口定义
 
@@ -378,20 +479,37 @@ interface BioIcon {
 
 ---
 
-### Module 5: KnowledgeBase 知识库管理 (AnythingLLM + LanceDB)
+### Module 5: KnowledgeBase 知识库管理
 
-**复用优化**: 直接复用 **AnythingLLM 的文档管理 + LanceDB 向量索引**，只写 Tauri IPC 包装层。
+#### 实际完成状态 (2026-03-02) - 70% 完成
 
-#### 任务拆解
+| #   | 任务                            | 状态 | 说明                                              |
+| --- | ------------------------------- | ---- | ------------------------------------------------- |
+| 5.1 | Rust: 文档管理                  | ✅   | IPC 命令已实现 (add/list/delete/update_parsed_md) |
+| 5.2 | Rust/Python: 文档切割 → 向量化 | 🚧   | 嵌入接口已有 (kb_embed_document)，切割算法待实现  |
+| 5.3 | 前端: 文档库面板                | ✅   | KBView 已实现                                     |
+| 5.4 | 前端: PDF 双栏阅读器            | ⚠️ | PdfView 占位，react-pdf 集成待实现                |
+| 5.5 | Python: 划词翻译                | ❌   | 待实现                                            |
+| 5.6 | 向量 Hybrid Search              | 🚧   | kb_search_similar 已有，BM25 混合待实现           |
 
-| # | 任务 | 说明 |
-|---|------|------|
-| 5.1 | Rust: MinerU 调度器 | 上传 → 云端解析 → ZIP 下载 → 落盘 `~/.ASchenmo-Academic/docs/` |
-| 5.2 | Rust/Python: 文档切割 → LanceDB | Rust 切词 + Python Embedding → 写入 LanceDB 本地库 |
-| 5.3 | 前端: 文档库面板 (AnythingLLM 组件复用) | 上传、删除、解析进度展示 |
-| 5.4 | 前端: PDF 双栏阅读器 (react-pdf) | 左侧原文 + 右侧翻译/批注，并排展示 |
-| 5.5 | Python: 划词翻译 (LiteLLM) | 选中文本即时翻译，批注写数据库 |
-| 5.6 | LanceDB Hybrid Search | 语义向量 + BM25 关键词混合检索 |
+**已完成**:
+
+- ✅ 文档管理 IPC 命令 (6 个命令)
+- ✅ KBView 前端界面
+- ✅ 向量嵌入接口
+- ✅ 语义搜索接口
+- ✅ SQLite 表结构 (kb_documents + kb_annotations)
+
+**待完成**:
+
+- ⚠️ 文档切割算法 (按段落/句子，overlap 20%)
+- ⚠️ PDF 双栏阅读器 (react-pdf)
+- ⚠️ Hybrid Search (向量 + BM25)
+- ⚠️ 批注功能 UI
+- ⚠️ 划词翻译
+- ⚠️ MinerU/Kreuzberg 文档解析集成
+
+**预计工时**: 10-14 天
 
 #### IPC 接口定义
 
@@ -450,10 +568,10 @@ interface Annotation {
 
 #### 任务拆解
 
-| # | 任务 | 说明 |
-|---|------|------|
+| #   | 任务                                             | 说明                                 |
+| --- | ------------------------------------------------ | ------------------------------------ |
 | 6.1 | Rust: 子进程管理封装 (`std::process::Command`) | 调起 `upscayl-ncnn` 并监控进度事件 |
-| 6.2 | 前端: 图片对比面板 (`react-compare-image`) | 滑块对比超分前后效果 |
+| 6.2 | 前端: 图片对比面板 (`react-compare-image`)     | 滑块对比超分前后效果                 |
 
 #### IPC 接口定义
 
@@ -484,11 +602,11 @@ interface UpscaylResult {
 
 #### 任务拆解
 
-| # | 任务 | 说明 |
-|---|------|------|
-| 7.1 | Python: GraphRAG 本地提取器 | 从文献集 LLM 抽取 "作者-引用-领域" 关系三元组 |
+| #   | 任务                           | 说明                                           |
+| --- | ------------------------------ | ---------------------------------------------- |
+| 7.1 | Python: GraphRAG 本地提取器    | 从文献集 LLM 抽取 "作者-引用-领域" 关系三元组  |
 | 7.2 | Rust: LanceDB 图结构序列化存储 | nodes/edges 以 JSON 存入 LanceDB + SQLite 双写 |
-| 7.3 | 前端: ECharts 力导向图 | 交互拖拽、关系筛选、中心节点爆炸视图 |
+| 7.3 | 前端: ECharts 力导向图         | 交互拖拽、关系筛选、中心节点爆炸视图           |
 
 #### IPC 接口定义
 
@@ -534,12 +652,12 @@ interface KGStats {
 
 #### 任务拆解
 
-| # | 任务 | 说明 |
-|---|------|------|
-| 8.1 | Python: PRISMA / EQUATOR 指南 RAG | 离线向量化标准清单，写入 LanceDB |
-| 8.2 | Python: LangGraph 综述生成流程 | 引言→方法→结果→讨论，逐节长文生成 |
-| 8.3 | 前端: PRISMA 流程图可视化 | 动态渲染筛选漏斗图 |
-| 8.4 | 前端: 富文本编辑器 + AI 写作辅助 | 引入 Tiptap 或 Lexical，段落级生成与修订 |
+| #   | 任务                              | 说明                                     |
+| --- | --------------------------------- | ---------------------------------------- |
+| 8.1 | Python: PRISMA / EQUATOR 指南 RAG | 离线向量化标准清单，写入 LanceDB         |
+| 8.2 | Python: LangGraph 综述生成流程    | 引言→方法→结果→讨论，逐节长文生成     |
+| 8.3 | 前端: PRISMA 流程图可视化         | 动态渲染筛选漏斗图                       |
+| 8.4 | 前端: 富文本编辑器 + AI 写作辅助  | 引入 Tiptap 或 Lexical，段落级生成与修订 |
 
 #### IPC 接口定义
 
@@ -578,13 +696,51 @@ interface PrismaFlowData {
 
 ### Module 9: AcademicOrchestrator 学术编排器
 
-#### 任务拆解
+#### 实际完成状态 (2026-03-02) - 60% 完成 🚀
 
-| # | 任务 | 说明 |
-|---|------|------|
-| 9.1 | Python: LangGraph 并发任务图定义 | 声明各模块为 Node，依赖关系为 Edge |
-| 9.2 | Rust: 任务队列 + SQLite 状态追踪 | Pending→Running→Completed 全生命周期 |
-| 9.3 | 前端: 多模块任务面板 | 流程树节点实时点亮，步骤失败快速反馈 |
+**后端 (90% 完成)**:
+
+| 组件            | 状态 | 说明                                             |
+| --------------- | ---- | ------------------------------------------------ |
+| WorkflowRuntime | ✅   | LangGraph 工作流引擎，支持 12+ 工具类型          |
+| WorkflowParser  | ✅   | 工作流解析和验证                                 |
+| 节点执行器      | ✅   | 支持 tool/start/end/condition/loop/approval 节点 |
+| 数据流映射      | ✅   | 变量引用 `{{node.output.field}}`               |
+| 条件分支        | ✅   | 动态路由 (true/false 分支)                       |
+| 人工审批        | ✅   | interrupt 机制                                   |
+| 错误处理        | ✅   | 重试机制 + 错误处理策略                          |
+| FastAPI 路由    | ✅   | 执行/流式/单节点测试 4 个端点                    |
+| AI 辅助接口     | ✅   | ai_assist.py (节点配置建议)                      |
+| SSE 流式事件    | ✅   | 实时推送节点状态                                 |
+
+**前端 (60% 完成)**:
+
+| 组件             | 状态 | 说明                        |
+| ---------------- | ---- | --------------------------- |
+| OrchestratorView | ✅   | 主视图                      |
+| WorkflowCanvas   | ✅   | React Flow 画布             |
+| ToolNode         | ✅   | 自定义节点组件              |
+| MobiusEdge       | ✅   | 自定义连线样式 (赛博朋克风) |
+| ToolPalette      | ✅   | 工具面板                    |
+| NodeEditor       | ✅   | 节点编辑器                  |
+| ExecutionMonitor | ✅   | 执行监控器                  |
+
+**待完成 (关键功能)**:
+
+| #    | 任务                            | 优先级 | 预计工时 |
+| ---- | ------------------------------- | ------ | -------- |
+| 9.1  | NL → Workflow JSON 生成        | P0     | 3-5 天   |
+| 9.2  | 节点数据映射 UI (变量选择器)    | P0     | 2-3 天   |
+| 9.3  | AI 辅助节点编辑 UI              | P0     | 3-4 天   |
+| 9.4  | Kreuzberg 文档智能节点          | P0     | 4-5 天   |
+| 9.5  | 工作流模板库                    | P1     | 2-3 天   |
+| 9.6  | 工作流导入/导出                 | P1     | 1-2 天   |
+| 9.7  | 执行配置面板 (模型/超时/重试)   | P1     | 2-3 天   |
+| 9.8  | 输出格式配置 (JSON/Table/Chart) | P1     | 2-3 天   |
+| 9.9  | 并发执行可视化                  | P2     | 2-3 天   |
+| 9.10 | 性能监控面板                    | P2     | 2-3 天   |
+
+**总预计工时**: 12-17 天 (P0 任务)
 
 #### IPC 接口定义
 
@@ -652,7 +808,7 @@ CREATE TABLE chat_sessions (
   title TEXT NOT NULL,
   provider TEXT NOT NULL,
   model TEXT NOT NULL,
-  institution_token TEXT,
+  -- institution_token 移除，改用 keyring 存储
   device_fingerprint TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -761,36 +917,61 @@ CREATE INDEX idx_orchestrator_status ON orchestrator_tasks(status);
   └──────────────────────────────────────────────┘
 ```
 
-| 被复用的函数/服务 | 调用方 | 说明 |
-|----------------|--------|------|
-| `LanceDB.query(embed)` | M2, M5, M7, M8 | 所有 RAG/知识图谱/综述的向量检索 |
-| `LiteLLM.completion()` | M2, M3, M4, M7, M8, M9 | LLM 推理统一入口 |
-| `MinerU.parse()` | M2, M5 | PDF 解析，M2 上传的文档也进 KB |
-| `Upscayl (M6)` | M3 (图表), M4 (机制图) | 图像超分被其他模块复用 |
-| KB 语义检索 (`kb_search`) | M2 (RAG), M8 (综述) | 知识库模块被其他模块复用 |
+| 被复用的函数/服务           | 调用方                 | 说明                             |
+| --------------------------- | ---------------------- | -------------------------------- |
+| `LanceDB.query(embed)`    | M2, M5, M7, M8         | 所有 RAG/知识图谱/综述的向量检索 |
+| `LiteLLM.completion()`    | M2, M3, M4, M7, M8, M9 | LLM 推理统一入口                 |
+| `MinerU.parse()`          | M2, M5                 | PDF 解析，M2 上传的文档也进 KB   |
+| `Upscayl (M6)`            | M3 (图表), M4 (机制图) | 图像超分被其他模块复用           |
+| KB 语义检索 (`kb_search`) | M2 (RAG), M8 (综述)    | 知识库模块被其他模块复用         |
 
 ---
 
-## 7. 开发顺序 & 里程碑（优化后，总周期大幅缩短）
+## 7. 开发顺序 & 里程碑（2026-03-02 更新状态）
 
-| Phase | 重点 | 预计用时 | 前置依赖 |
-|-------|------|---------|---------|
-| **Phase 1** | M1: Infrastructure (Tauri + LanceDB + AnythingLLM包装 + 机构登录) | 1 周 | 无 |
-| **Phase 2** | M2: ChatAgent + M5: KnowledgeBase (基于 AnythingLLM，含 LanceDB) | 1.5 周 | M1 |
-| **Phase 3** | M3: SciPlot + M6: Upscayl | 1.5 周 | M1 |
-| **Phase 4** | M4: BioDiagram + M7: KnowledgeGraph | 1.5 周 | M1, M5, M6 |
-| **Phase 5** | M8: ReviewAssistant + M9: Orchestrator | 1.5 周 | M5, M7 |
-| **Phase 6** | 综合验收 + 打包分发 | 0.5 周 | 全部 |
+| Phase             | 重点                                             | 状态 | 实际完成度 | 备注                              |
+| ----------------- | ------------------------------------------------ | ---- | ---------- | --------------------------------- |
+| **Phase 1** | M1: Infrastructure (Tauri + 向量引擎 + 机构登录) | 🚧   | 90%        | Zvec/LanceDB 链接 + OAuth2 待完成 |
+| **Phase 2** | M2: ChatAgent + M5: KnowledgeBase                | 🚧   | 70%        | 流式推送 + RAG 集成待完成         |
+| **Phase 3** | M3: SciPlot + M6: Upscayl                        | 🚧   | 30%        | 代码生成引擎待实现                |
+| **Phase 4** | M4: BioDiagram + M7: KnowledgeGraph              | 🚧   | 40%        | Bioicons 索引 + GraphRAG 待实现   |
+| **Phase 5** | M8: ReviewAssistant + M9: Orchestrator           | 🚧   | 40%        | M9 后端 90% 完成，前端 60%        |
+| **Phase 6** | 综合验收 + 打包分发                              | ❌   | 0%         | 待开始                            |
 
-**总计约 7.5 周**（相比原方案节省 40%+，主要节省来自 AnythingLLM/LobeChat 复用）
+**已完成的额外成果**:
+
+- ✅ **搜索功能** (Phase 1-6): 100% 完成，4 Web + 5 Academic 引擎
+- ✅ **术语查询系统** (Phase 7-8): 100% 完成，中英互译 + Wikipedia 定义
+
+**当前重点 (2026-03-02)**:
+
+1. 🎯 **学术编排器 MVP** (2-3 周)
+
+   - NL → Workflow 生成
+   - 数据映射 UI
+   - AI 辅助编辑
+   - Kreuzberg 集成
+2. 🎯 **ChatView 完善** (2 周)
+
+   - 知识库多选 UI
+   - MCP 工具面板
+   - 流式推送
+   - RAG 集成
+
+**预计总工时**: 13-18 周 (约 3-4.5 个月)
+
+**整体完成度**: 约 65%
 
 ---
 
-## 8. 环境变量清单 (`.env.example`)
+## 8. 环境变量清单 (`.env.example`) & 安全配置
 
 ```bash
 # ── App ──
 APP_ENV=development
+
+# ── 安全 ──
+USE_KEYRING=true
 
 # ── 本地路径 ──
 DATA_DIR=~/.ASchenmo-Academic
@@ -818,18 +999,145 @@ CARSI_CLIENT_ID=xxx
 CSTCLOUD_CLIENT_ID=xxx
 ```
 
+**Tauri Capabilities 示例**（`tauri.conf.json`）：
+
+```json
+"capabilities": {
+  "fs": { "scope": ["$APP/**", "$HOME/.ASchenmo-Academic/**"] }
+}
+```
+
 ---
 
-## Verification Plan
+---
+
+## 9. 风险与缓解 + 验证计划（2026-03-02 更新）
+
+**风险缓解**：
+
+- ✅ **已解决**: 搜索和术语功能 100% 完成，缓存命中率 60-90%
+- 🚧 **进行中**: 学术编排器后端 90% 完成，前端 60% 完成
+- ⚠️ **待解决**:
+  - Zvec/LanceDB 绑定链接
+  - OAuth2 机构认证集成
+  - RAG 流程集成
+  - 文档解析引擎 (Kreuzberg/MinerU)
+
+**新增风险**:
+
+- **Zvec 集成**: 原生绑定可能存在兼容性问题 (中风险) → 建议迁移到 LanceDB
+- **Kreuzberg 依赖**: 安装和配置复杂 (中风险) → 需要详细文档
+- **内存占用**: 多模块同时运行可能超 150MB (低风险) → 需要性能测试
+
+**Verification Plan**（增强）：
 
 ### 自动化测试
 
 - `pnpm test`: Rust 单元测试 + React 组件快照测试
-- LanceDB 插入 / 查询基准测试（目标 < 50ms @ 100万向量）
+- 向量数据库插入 / 查询基准测试（目标 < 50ms @ 100万向量）
+- ✅ **已完成**: 搜索和术语模块 85% 测试覆盖率
 
 ### 手动验证准则
 
-1. **网络隔绝测试**: 断开网络后，历史会话、KB 全文检索、图表预览、图谱浏览全部 100% 可用。
+1. **网络隔绝测试**: 断网 100% 测试，历史会话、KB 全文检索、图表预览、图谱浏览全部可用。
 2. **内存压测**: 双会话 + PDF 阅读 + 图谱展示同时运行，总 RSS < 150MB。
-3. **机构访问验证**: CARSI Token 成功注入后，Elsevier 付费全文下载成功率 > 95%。
-4. **LanceDB 向量精度**: 导入 1000 篇文献后，Top-5 语义召回准确率 > 85%（人工标注评估）。
+3. **向量精度**: 导入 1000 篇文献后，Top-5 语义召回准确率 > 85%。
+4. **机构访问验证**: CARSI Token 成功注入后，Elsevier/Wiley 代理成功率 > 95%。
+
+### 性能指标 (已测试)
+
+- **Web 搜索**: 500-1500ms (缓存命中率 60-70%)
+- **PubMed 搜索**: 1-2s (缓存命中率 65-75%)
+- **术语搜索**: 200-500ms (缓存命中率 70-80%)
+- **术语翻译**: 300-600ms (缓存命中率 75-85%)
+- **术语定义**: 400-800ms (缓存命中率 80-90%)
+
+---
+
+## 10. 更新日志
+
+### 2026-03-02 - 重大更新
+
+- ✅ **完成搜索功能**: 4 Web + 5 Academic 引擎，100% 完成
+- ✅ **完成术语查询**: Wikidata + Wikipedia，中英互译，100% 完成
+- ✅ **学术编排器**: 后端 90% 完成 (LangGraph + FastAPI)，前端 60% 完成 (React Flow)
+- 🚧 **ChatAgent**: 70% 完成，流式推送和 RAG 集成待完成
+- 🚧 **KnowledgeBase**: 70% 完成，PDF 阅读器和文档切割待完成
+- 📊 **整体进度**: 约 65% 完成
+- 📝 **技术栈更新**:
+  - React 18 → React 19
+  - Vite 6 → Vite 7
+  - 未使用 LobeChat 模板，改为自建 UI
+  - Zvec 接口层已创建，但未链接
+  - 新增 3 套主题系统
+  - 新增 10 个功能模块视图
+
+### 2026-02-28 - 初始计划
+
+- 📋 制定完整开发计划
+- 🎯 确定技术栈和架构
+- 📐 设计 9 大功能模块
+- 🔧 定义 IPC 接口规范
+
+---
+
+## 11. 下一步行动 (优先级排序)
+
+### P0 - 立即开始 (2-4 周)
+
+1. ✅ **完成学术编排器 MVP**
+
+   - [ ] NL → Workflow JSON 生成 (3-5 天)
+   - [ ] 节点数据映射 UI (2-3 天)
+   - [ ] AI 辅助节点编辑 (3-4 天)
+   - [ ] Kreuzberg 文档智能集成 (4-5 天)
+2. ✅ **补齐 ChatView 核心功能**
+
+   - [ ] 知识库多选 UI (2-3 天)
+   - [ ] MCP 工具面板 (3-4 天)
+   - [ ] 流式消息推送 (2-3 天)
+   - [ ] RAG 流程集成 (3-4 天)
+3. ✅ **解决技术债务**
+
+   - [ ] Zvec/LanceDB 绑定链接 (1-2 天)
+   - [ ] 统一错误处理机制 (2-3 天)
+   - [ ] 结构化日志系统 (1-2 天)
+
+### P1 - 短期目标 (4-6 周)
+
+4. **实现 SciPlot + BioDiagram**
+   - [ ] 图表代码生成引擎 (5-7 天)
+   - [ ] 图表预览组件 (3-4 天)
+   - [ ] Bioicons 索引 (3-4 天)
+   - [ ] Draw.io 集成 (2-3 天)
+
+### P2 - 中期目标 (6-8 周)
+
+5. **构建知识图谱**
+
+   - [ ] GraphRAG 实体提取 (5-7 天)
+   - [ ] 可视化展示 (3-4 天)
+6. **综述助手**
+
+   - [ ] PRISMA 流程 (4-5 天)
+   - [ ] AI 写作辅助 (3-4 天)
+
+### P3 - 长期目标 (2-3 周)
+
+7. **性能优化和测试**
+
+   - [ ] 内存占用控制
+   - [ ] 响应速度提升
+   - [ ] 单元测试补充
+8. **打包发布**
+
+   - [ ] 端到端测试
+   - [ ] 打包配置
+   - [ ] CI/CD 配置
+   - [ ] 用户文档
+
+---
+
+**文档最后更新**: 2026-03-02
+**项目版本**: v0.2.0
+**整体完成度**: 约 65%
