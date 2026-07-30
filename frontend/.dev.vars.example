@@ -1,0 +1,25 @@
+GATEWAY_TOKEN=replace_me_local_only
+GEMINI_API_KEY_PAID_1=replace_me
+GEMINI_API_KEY_PAID_2=replace_me
+GEMINI_API_KEY_FREE_1=replace_me
+ENVIRONMENT=dev
+R2_ACCOUNT_ID=replace_me
+R2_ACCESS_KEY_ID=replace_me
+R2_SECRET_ACCESS_KEY=replace_me
+R2_BUCKET=antigravity-dev
+SILICONFLOW_API_KEY=replace_me
+NVIDIA_API_KEY=replace_me
+
+# New API (GCP) — OpenAI-compatible chat + embeddings
+# Prefer https://llm.aschenmo.dpdns.org (no trailing /v1 required)
+NEW_API_BASE_URL=https://llm.aschenmo.dpdns.org
+NEW_API_TOKEN=replace_me_new_api_token
+# Chat default: 3.1 Flash Lite (RPM15 / RPD500). Web: gemini-2.5-flash*
+NEW_API_DEFAULT_MODEL=gemini-3.1-flash-lite
+# Embedding: Gemini Embedding 2 (RPM100 / RPD1K)
+NEW_API_EMBEDDING_MODEL=gemini-embedding-2
+
+# Sticky Gemini key budget (same X-Session-Id → same key; handoff near limit)
+KEY_DAILY_LIMIT=100
+KEY_HANDOFF_THRESHOLD=97
+# STICKY_CHAT_DIRECT=1  # default on when Gemini keys present; set 0 to force New API only

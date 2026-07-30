@@ -1,0 +1,42 @@
+server:
+  port: 8080
+  read_timeout: 3600
+  write_timeout: 3600
+  db_path: "./data/gateway.db"
+
+gateway:
+  tokens:
+    - "your-gateway-bearer-token"
+  gemini_base_url: "https://generativelanguage.googleapis.com"
+  explicit_cache_threshold_tokens: 32768 # TODO: 尚未完全接线，后续版本支持大文本静态缓存
+
+scheduler:
+  enable_prefix_locality: true # TODO: 尚未接线，待扩展 KV 缓存亲和性调度策略
+  default_cooldown_sec: 600
+
+accounts:
+  - id: "acc_01"
+    type: "ai_studio"
+    api_key: "AIzaSy..."
+    weight: 10
+  - id: "acc_02"
+    type: "ai_studio"
+    api_key: "AIzaSy..."
+    weight: 10
+
+permissions:
+  tool_execution_policy: "proceed-in-sandbox"
+  non_workspace_file_access: "ask"
+  command_denylist:
+    - "rm -rf /"
+    - "sudo *"
+
+fallbacks:
+  - primary_model: "antigravity-preview-05-2026"
+    fallback_models:
+      - "gemini-2.5-pro"
+      - "gemini-2.5-flash"
+    enabled: true
+
+mcp_servers: []
+

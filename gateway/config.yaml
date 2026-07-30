@@ -1,0 +1,16 @@
+server:
+  port: 8090
+  read_timeout: 3600
+  write_timeout: 3600
+  db_path: "./data/gateway.db"
+
+gateway:
+  tokens: []
+  gemini_base_url: "https://generativelanguage.googleapis.com"
+  explicit_cache_threshold_tokens: 32768 # TODO: 尚未完全接线，后续版本支持大文本静态缓存
+
+scheduler:
+  enable_prefix_locality: true # TODO: 尚未接线，待扩展 KV 缓存亲和性调度策略
+  default_cooldown_sec: 600
+
+accounts: []

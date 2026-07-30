@@ -1,0 +1,81 @@
+name = "antigravity-gateway"
+main = "src/index.ts"
+compatibility_date = "2026-07-14"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ENVIRONMENT = "dev"
+VERSION = "0.1.0"
+
+[dev]
+port = 8787
+local_protocol = "http"
+
+# ---- Default (local / dev remote preview) ----
+[[d1_databases]]
+binding = "DB"
+database_name = "antigravity-dev"
+database_id = "245760b5-97a5-47fa-a053-073c6973cc09"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "ARTIFACTS"
+bucket_name = "antigravity-dev"
+
+[[kv_namespaces]]
+binding = "KEY_POOL"
+id = "cf7c2d17231446929118e1d1766a3be6"
+preview_id = "c3b10149657b4f069d4f5572f56bed99"
+
+[durable_objects]
+bindings = [
+  { name = "KEY_RATE_LIMITER", class_name = "KeyRateLimiter" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["KeyRateLimiter"]
+
+[[workflows]]
+name = "antigravity-long-task"
+binding = "TASK_WORKFLOW"
+class_name = "LongTaskWorkflow"
+
+# ---- Production ----
+[env.production]
+name = "antigravity-gateway"
+routes = [
+  { pattern = "aschenmo.dpdns.org", custom_domain = true }
+]
+workers_dev = true
+preview_urls = false
+
+[env.production.vars]
+ENVIRONMENT = "production"
+VERSION = "0.1.0"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "antigravity-prod"
+database_id = "58f04f45-1e77-4336-a6e0-07563a84a9d5"
+migrations_dir = "migrations"
+
+[[env.production.r2_buckets]]
+binding = "ARTIFACTS"
+bucket_name = "antigravity-prod"
+
+[[env.production.kv_namespaces]]
+binding = "KEY_POOL"
+id = "2b3eb8e2fec94c6d9c58002c4c1af4ea"
+
+[env.production.durable_objects]
+bindings = [
+  { name = "KEY_RATE_LIMITER", class_name = "KeyRateLimiter" }
+]
+
+# DO migrations apply at top-level; production inherits class from same Worker script
+
+[[env.production.workflows]]
+name = "antigravity-long-task"
+binding = "TASK_WORKFLOW"
+class_name = "LongTaskWorkflow"
